@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Behind the Screen</title>
+
+<style>
+body {
+    background: #0f172a;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: white;
+}
+
+#phone {
+    width: 350px;
+    height: 600px;
+    background: #020617;
+    border-radius: 25px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+#chat {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.msg {
+    margin: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 70%;
+}
+
+.left { background: #1e293b; align-self: flex-start; }
+.right { background: #38bdf8; align-self: flex-end; }
+
+#choices { padding: 10px; }
+
+button {
+    width: 100%;
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #38bdf8;
+    cursor: pointer;
+}
+button:hover { background: #0ea5e9; }
+</style>
+</head>
+
+<body>
+
+<div id="phone">
+    <div id="chat"></div>
+    <div id="choices"></div>
+</div>
+
+<audio id="notif" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+let name = "";
+
+// mesaj bilingv
+function typeMessage(ro, eng, side="left", callback=null) {
+    let chat = document.getElementById("chat");
+    let msg = document.createElement("div");
+    msg.className = "msg " + side;
+    chat.appendChild(msg);
+
+    let fullText = "RO: " + ro + "\nENG: " + eng;
+    let i = 0;
+    let current = "";
+
+    let interval = setInterval(() => {
+        current += fullText[i];
+
+        // înlocuiește newline cu <br>
+        msg.innerHTML = current.replace(/\n/g, "<br>");
+
+        i++;
+        chat.scrollTop = chat.scrollHeight;
+
+        if (i >= fullText.length) {
+            clearInterval(interval);
+            if (callback) callback();
+        }
+    }, 20);
+
+    document.getElementById("notif").play();
+}
+
+
+function showChoices(choices) {
+    let div = document.getElementById("choices");
+    div.innerHTML = "";
+    choices.forEach(choice => {
+        let btn = document.createElement("button");
+        btn.innerText = choice.text;
+        btn.onclick = choice.action;
+        div.appendChild(btn);
+    });
+}
+
+function ending(ro, eng) {
+    typeMessage("=== FINAL ===", "=== ENDING ===");
+    setTimeout(()=>typeMessage(ro, eng),500);
+    document.getElementById("choices").innerHTML = "";
+}
+
+// START
+function startGame() {
+    name = prompt("What is your name?");
+    typeMessage(
+        "Tu ești " + name + " și navighezi lumea online.",
+        "You are " + name + " navigating the online world.",
+        "right",
+        part1
+    );
+}
+
+// STORY
+
+function part1() {
+    typeMessage(
+        "Ai primit o cerere de prietenie de la Chris_17.",
+        "You received a friend request from Chris_17.",
+        "left",
+        ()=>{
+            showChoices([
+                { text: "Acceptă / Accept", action: part2A },
+                { text: "Ignoră / Ignore", action: part2B },
+                { text: "Verifică profil / Check profile", action: part2C }
+            ]);
+        }
+    );
+}
+
+function part2A() {
+    typeMessage(
+        "Ai acceptat cererea.",
+        "You accepted the request.",
+        "right"
+    );
+
+    setTimeout(()=>typeMessage(
+        "Hei 😊 Sunt Chris!",
+        "Hey 😊 I'm Chris!"
+    ),500);
+
+    showChoices([
+        { text: "Întreabă cine e / Ask who they are", action: part3E },
+        { text: "Dă informații / Share info", action: part3A },
+        { text: "Fii precaut / Stay cautious", action: part3B }
+    ]);
+}
+
+function part2B() {
+    typeMessage(
+        "Ai ignorat cererea.",
+        "You ignored the request.",
+        "right"
+    );
+
+    setTimeout(()=>typeMessage(
+        "Un prieten spune că era noul lui cont.",
+        "A friend says it was their new account."
+    ),500);
+
+    showChoices([
+        { text: "Acceptă acum / Accept now", action: part2A },
+        { text: "Cere dovadă / Ask proof", action: part3C }
+    ]);
+}
+
+function part2C() {
+    typeMessage(
+        "Profilul pare suspect...",
+        "The profile looks suspicious...",
+        "right"
+    );
+
+    showChoices([
+        { text: "Acceptă oricum / Accept anyway", action: part2A },
+        { text: "Raportează / Report", action: part3D }
+    ]);
+}
+
+function part3E() {
+    typeMessage(
+        "Ne-am întâlnit într-un joc, nu-ți amintești?",
+        "We met in a game, don't you remember?"
+    );
+
+    showChoices([
+        { text: "Prefă-te / Pretend", action: part4A },
+        { text: "Cere detalii / Ask details", action: part4C }
+    ]);
+}
+
+function part3A() {
+    typeMessage(
+        "Ai dat informații personale...",
+        "You shared personal info...",
+        "right"
+    );
+
+    setTimeout(()=>typeMessage(
+        "Vrei să ne întâlnim?",
+        "Wanna meet?"
+    ),500);
+
+    showChoices([
+        { text: "Acceptă / Agree", action: ()=>ending(
+            "Ai avut încredere într-un străin. Periculos!",
+            "You trusted a stranger. Dangerous!"
+        ) },
+        { text: "Refuză / Refuse", action: part4A }
+    ]);
+}
+
+function part3B() {
+    typeMessage(
+        "Rămâi precaut.",
+        "You stay cautious."
+    );
+
+    showChoices([
+        { text: "Continuă / Continue", action: part4A },
+        { text: "Blochează / Block", action: ()=>ending(
+            "Ai ales sigur.",
+            "Safe choice!"
+        ) }
+    ]);
+}
+
+function part3C() {
+    typeMessage(
+        "Ceri dovadă.",
+        "You ask for proof."
+    );
+
+    showChoices([
+        { text: "Confirmă / Confirm", action: ()=>ending(
+            "Foarte bine că ai verificat!",
+            "Good job verifying!"
+        ) },
+        { text: "Evită / Avoid", action: ()=>ending(
+            "Cont fals evitat!",
+            "Fake account avoided!"
+        ) }
+    ]);
+}
+
+function part3D() {
+    ending(
+        "Ai raportat contul.",
+        "You reported the account."
+    );
+}
+
+function part4A() {
+    typeMessage(
+        "Chris îți trimite un link...",
+        "Chris sends a link..."
+    );
+
+    showChoices([
+        { text: "Apasă / Click", action: ()=>ending(
+            "Ai instalat malware!",
+            "Malware installed!"
+        ) },
+        { text: "Ignoră / Ignore", action: part4B },
+        { text: "Întreabă / Ask", action: part4D }
+    ]);
+}
+
+function part4B() {
+    typeMessage(
+        "Chris insistă...",
+        "Chris insists..."
+    );
+
+    showChoices([
+        { text: "Cedează / Click", action: ()=>ending(
+            "Ai fost hackuit!",
+            "You got hacked!"
+        ) },
+        { text: "Blochează / Block", action: ()=>ending(
+            "Ai rămas în siguranță!",
+            "You stayed safe!"
+        ) }
+    ]);
+}
+
+function part4C() {
+    typeMessage(
+        "Chris devine agitat...",
+        "Chris gets nervous..."
+    );
+
+    showChoices([
+        { text: "Continuă / Continue", action: ()=>ending(
+            "Ai demascat scammerul!",
+            "Scammer exposed!"
+        ) },
+        { text: "Ignoră / Ignore", action: part4B }
+    ]);
+}
+
+function part4D() {
+    typeMessage(
+        "E doar un video amuzant...",
+        "It's just a funny video..."
+    );
+
+    showChoices([
+        { text: "Ai încredere / Trust", action: ()=>ending(
+            "Era malware!",
+            "It was malware!"
+        ) },
+        { text: "Nu ai încredere / Don't trust", action: ()=>ending(
+            "Ai ales corect!",
+            "Smart move!"
+        ) }
+    ]);
+}
+
+startGame();
+</script>
